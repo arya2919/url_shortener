@@ -1,0 +1,7 @@
+target/
+.env
+.idea/
+.vscode/
+*.iml
+loadtest/results/*
+!loadtest/results/.gitkeep

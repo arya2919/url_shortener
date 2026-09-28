@@ -1,0 +1,3 @@
+package com.arya.shortener.api.dto;
+import java.time.Instant;import java.time.LocalDate;import java.util.List;
+public final class Responses {private Responses(){}public record AuthResponse(String token,String tokenType,long expiresIn){}public record UrlResponse(String shortCode,String shortUrl,String longUrl,Instant createdAt,Instant expiresAt,boolean active){}public record DailyClicks(LocalDate date,long count){}public record StatsResponse(String shortCode,long totalClicks,List<DailyClicks> dailyClicks){}public record ErrorResponse(Instant timestamp,int status,String error,String message,String path){} }

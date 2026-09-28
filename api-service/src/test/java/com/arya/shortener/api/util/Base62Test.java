@@ -1,0 +1,2 @@
+package com.arya.shortener.api.util;import org.junit.jupiter.api.Test;import static org.junit.jupiter.api.Assertions.*;
+class Base62Test{@Test void examplesAndRoundTrip(){assertEquals("0",Base62.encode(0));assertEquals("1",Base62.encode(1));assertEquals("Z",Base62.encode(61));assertEquals("10",Base62.encode(62));for(long n:new long[]{0,1,61,62,1000,Long.MAX_VALUE})assertEquals(n,Base62.decode(Base62.encode(n)));} }

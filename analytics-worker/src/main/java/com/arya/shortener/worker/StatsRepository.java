@@ -1,0 +1,2 @@
+package com.arya.shortener.worker;import org.springframework.jdbc.core.JdbcTemplate;import org.springframework.stereotype.Repository;import java.time.LocalDate;import java.util.Map;
+@Repository public class StatsRepository {private final JdbcTemplate jdbc;public StatsRepository(JdbcTemplate jdbc){this.jdbc=jdbc;}public void upsert(Map<String,Long> counts,LocalDate day){counts.forEach((code,count)->jdbc.update("INSERT INTO click_stats(short_code,day,count) VALUES (?,?,?) ON CONFLICT(short_code,day) DO UPDATE SET count=click_stats.count+EXCLUDED.count",code,day,count));}}

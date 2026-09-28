@@ -1,0 +1,2 @@
+package com.arya.shortener.api.repository;import com.arya.shortener.api.entity.Url;import org.springframework.data.domain.*;import org.springframework.data.jpa.repository.*;import java.time.Instant;import java.util.*;
+public interface UrlRepository extends JpaRepository<Url,Long>{Optional<Url> findByShortCode(String code);boolean existsByShortCode(String code);Page<Url> findByUserId(Long userId,Pageable pageable);Optional<Url> findByShortCodeAndUserId(String code,Long userId);@Query("select u.id from Url u") List<Long> unused();}

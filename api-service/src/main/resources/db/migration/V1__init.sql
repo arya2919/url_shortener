@@ -1,0 +1,5 @@
+CREATE SEQUENCE url_id_seq START WITH 1 INCREMENT BY 1;
+CREATE TABLE users (id BIGSERIAL PRIMARY KEY, email VARCHAR(320) NOT NULL UNIQUE, password_hash VARCHAR(100) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE urls (id BIGINT PRIMARY KEY DEFAULT nextval('url_id_seq'), short_code VARCHAR(32) NOT NULL UNIQUE, long_url VARCHAR(2048) NOT NULL, user_id BIGINT NOT NULL REFERENCES users(id), created_at TIMESTAMPTZ NOT NULL DEFAULT now(), expires_at TIMESTAMPTZ NULL, active BOOLEAN NOT NULL DEFAULT TRUE);
+CREATE INDEX idx_urls_user_id ON urls(user_id);
+CREATE INDEX idx_urls_expires_at ON urls(expires_at);

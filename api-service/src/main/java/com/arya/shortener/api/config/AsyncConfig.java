@@ -1,0 +1,2 @@
+package com.arya.shortener.api.config;import org.springframework.context.annotation.*;import org.springframework.scheduling.annotation.EnableAsync;import java.util.concurrent.*;
+@Configuration public class AsyncConfig {@Bean(name="clickExecutor") Executor clickExecutor(){return new ThreadPoolExecutor(2,8,60,TimeUnit.SECONDS,new ArrayBlockingQueue<>(1000),r->{Thread t=new Thread(r);t.setName("click-publisher");t.setDaemon(true);return t;},new ThreadPoolExecutor.AbortPolicy());}}

@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_DB: shortener, POSTGRES_USER: app, POSTGRES_PASSWORD: ${DB_PASSWORD:-app}}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U app -d shortener"], interval: 5s, timeout: 3s, retries: 20}
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 20}
+    volumes: ["redis_data:/data"]
+  api-1: &api
+    build: {context: ., dockerfile: api-service/Dockerfile}
+    environment: &api-env {DB_URL: jdbc:postgresql://postgres:5432/shortener, DB_USERNAME: app, DB_PASSWORD: ${DB_PASSWORD:-app}, REDIS_HOST: redis, REDIS_PORT: 6379, JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}, PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}}
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_healthy}}
+    healthcheck: {test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"], interval: 10s, timeout: 4s, retries: 20, start_period: 45s}
+  api-2:
+    <<: *api
+    ports: []
+  worker:
+    build: {context: ., dockerfile: analytics-worker/Dockerfile}
+    environment: {DB_URL: jdbc:postgresql://postgres:5432/shortener, DB_USERNAME: app, DB_PASSWORD: ${DB_PASSWORD:-app}, REDIS_HOST: redis, REDIS_PORT: 6379}
+    depends_on: {postgres: {condition: service_healthy}, redis: {condition: service_healthy}}
+    healthcheck: {test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"], interval: 10s, timeout: 4s, retries: 20, start_period: 30s}
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes: ["./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on: {api-1: {condition: service_healthy}, api-2: {condition: service_healthy}}
+    healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost/actuator/health"], interval: 10s, timeout: 3s, retries: 5}
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports: ["9090:9090"]
+    volumes: ["./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    depends_on: [api-1, api-2, worker]
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports: ["3000:3000"]
+    environment: {GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}}
+    volumes: ["./infra/grafana/provisioning:/etc/grafana/provisioning:ro", "./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro"]
+    depends_on: [prometheus]
+volumes: {postgres_data: {}, redis_data: {}}

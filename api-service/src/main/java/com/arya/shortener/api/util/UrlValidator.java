@@ -1,0 +1,3 @@
+package com.arya.shortener.api.util;
+import java.net.URI;
+public final class UrlValidator {private UrlValidator(){}public static void validate(String value){if(value==null||value.length()>2048)throw new IllegalArgumentException("URL is required and must be at most 2048 characters");try{URI uri=URI.create(value);if(!(uri.getScheme()!=null&&(uri.getScheme().equalsIgnoreCase("http")||uri.getScheme().equalsIgnoreCase("https")))||uri.getHost()==null||uri.getHost().isBlank())throw new IllegalArgumentException("Only valid HTTP and HTTPS URLs are allowed");}catch(IllegalArgumentException e){throw new IllegalArgumentException("Only valid HTTP and HTTPS URLs are allowed");}}}
