@@ -1,5 +1,7 @@
 # 🔗 URL Shortener at Scale
 
+[![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/) [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot) [![CI](https://github.com/arya2919/url_shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/arya2919/url_shortener/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
 A multi-module Java 21 / Spring Boot service demonstrating URL creation and 302 redirects, PostgreSQL persistence, Redis cache-aside, JWT authentication, and asynchronous click analytics with Redis Streams.
 
 ## Architecture
@@ -117,3 +119,9 @@ These operational checks are documented but were not executable in the current e
 ## Results
 
 No throughput, latency, cache-hit, or coverage results are claimed before running the benchmark and test environment. See [capacity assumptions](docs/capacity-estimation.md); those are estimates, not observed production facts.
+
+---
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
